@@ -44,7 +44,7 @@ jobs:
           timeout-minutes: 120
 
   deploy-prod:
-    needs: build
+    needs: approval-2
     runs-on: ubuntu-latest
     environment: PROD  # single environment, no reviewers
     steps:
