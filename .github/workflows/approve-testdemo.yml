@@ -18,6 +18,7 @@ jobs:
   approval-1:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: trstringer/manual-approval@v1  # pin to a commit SHA
         with:
@@ -27,7 +28,6 @@ jobs:
           exclude-workflow-initiator-as-approver: true
           issue-title: "Gate 1: approve PROD deploy (run ${{ github.run_id }})"
           issue-body: "Gate 1 approval for release-managers. Reply `approve` or `deny`."
-          timeout-minutes: 120
 
   approval-2:
     needs: approval-1
