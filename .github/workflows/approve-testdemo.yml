@@ -1,0 +1,51 @@
+name: Deploy with approvals
+##
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Building..."
+
+  approval-1:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: trstringer/manual-approval@v1  # pin to a commit SHA
+        with:
+          secret: ${{ secrets.ORG_READ_TOKEN }}
+          approvers: jimish81,vijaysmetgud
+          minimum-approvals: 1
+          exclude-workflow-initiator-as-approver: true
+          issue-title: "Gate 1: approve PROD deploy (run ${{ github.run_id }})"
+          issue-body: "Gate 1 approval for release-managers. Reply `approve` or `deny`."
+          timeout-minutes: 120
+
+  approval-2:
+    needs: approval-1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: trstringer/manual-approval@v1  # pin to a commit SHA
+        with:
+          secret: ${{ secrets.GITHUB_TOKEN }}
+          approvers: roopadh7
+          minimum-approvals: 1
+          exclude-workflow-initiator-as-approver: true
+          issue-title: "Gate 2: approve PROD deploy (run ${{ github.run_id }})"
+          issue-body: "Gate 2 approval for roopa-dh. Reply `approve` or `deny`."
+          timeout-minutes: 120
+
+  deploy-prod:
+    needs: approval-2
+    runs-on: ubuntu-latest
+    environment: PROD  # single environment, no reviewers
+    steps:
+      - run: echo "Deploying to PROD..."
