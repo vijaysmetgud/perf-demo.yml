@@ -23,7 +23,7 @@ jobs:
       - uses: trstringer/manual-approval@v1  # pin to a commit SHA
         with:
           secret: ${{ secrets.ORG_READ_TOKEN }}
-          approvers: roopadh7
+          approvers: jimish81
           minimum-approvals: 1
           exclude-workflow-initiator-as-approver: true
           issue-title: "Gate 1: approve PROD deploy (run ${{ github.run_id }})"
@@ -36,7 +36,7 @@ jobs:
       - uses: trstringer/manual-approval@v1  # pin to a commit SHA
         with:
           secret: ${{ secrets.GITHUB_TOKEN }}
-          approvers: jimish81
+          approvers: roopadh7
           minimum-approvals: 1
           exclude-workflow-initiator-as-approver: true
           issue-title: "Gate 2: approve PROD deploy (run ${{ github.run_id }})"
