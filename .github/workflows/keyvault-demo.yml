@@ -1,0 +1,57 @@
+
+name: Azure Key Vault Demo
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  get-secret:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Login to Azure using OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Retrieve database password
+        shell: bash
+        env:
+          KEYVAULT_NAME: ${{ vars.AZURE_KEYVAULT_NAME }}
+        run: |
+          DB_PASSWORD=$(az keyvault secret show \
+            --vault-name "$KEYVAULT_NAME" \
+            --name "DB-PASSWORD" \
+            --query value \
+            --output tsv)
+
+          if [ -z "$DB_PASSWORD" ]; then
+            echo "Secret retrieval failed"
+            exit 1
+          fi
+
+          echo "::add-mask::$DB_PASSWORD"
+          echo "DB_PASSWORD=$DB_PASSWORD" >> "$GITHUB_ENV"
+
+          echo "Secret retrieved successfully"
+
+      - name: Use secret in application
+        env:
+          DB_PASSWORD: ${{ env.DB_PASSWORD }}
+        run: |
+          echo "Application received database password"
+          # Example:
+          # python app.py
+          # npm run deploy
